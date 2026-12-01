@@ -74,7 +74,7 @@ async function syncDesignLibraryCategories(
         updates.number = category.number;
       }
 
-      if (category.slug === "living-room") {
+      if (category.slug === "living-room" || category.slug === "bed-room") {
         const existingImages = existingCategories[index].get("images");
         const hasBundledImagePaths =
           Array.isArray(existingImages) &&

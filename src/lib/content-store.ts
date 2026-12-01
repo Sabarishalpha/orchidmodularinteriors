@@ -74,21 +74,19 @@ async function syncDesignLibraryCategories(
         updates.number = category.number;
       }
 
-      if (category.slug === "living-room" || category.slug === "bed-room") {
-        const existingImages = existingCategories[index].get("images");
-        const hasBundledImagePaths =
-          Array.isArray(existingImages) &&
-          existingImages.every(
-            (image) =>
-              typeof image === "string" &&
-              image.startsWith("/images/design-library/"),
-          );
-        if (
-          hasBundledImagePaths &&
-          JSON.stringify(existingImages) !== JSON.stringify(category.images)
-        ) {
-          updates.images = category.images;
-        }
+      const existingImages = existingCategories[index].get("images");
+      const hasBundledImagePaths =
+        Array.isArray(existingImages) &&
+        existingImages.every(
+          (image) =>
+            typeof image === "string" &&
+            image.startsWith("/images/design-library/"),
+        );
+      if (
+        hasBundledImagePaths &&
+        JSON.stringify(existingImages) !== JSON.stringify(category.images)
+      ) {
+        updates.images = category.images;
       }
 
       if (Object.keys(updates).length > 0) {

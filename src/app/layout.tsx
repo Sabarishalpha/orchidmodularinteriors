@@ -27,7 +27,10 @@ export const metadata: Metadata = {
   description:
     "Premium residential, commercial and turnkey interior design solutions by Orchid Interiors.",
   alternates: { canonical: siteUrl },
-  icons: { icon: "/images/logo.png" },
+  icons: {
+    icon: "/images/orchid-favicon.png",
+    apple: "/images/orchid-favicon.png",
+  },
   openGraph: {
     type: "website",
     siteName: "Orchid Interiors",

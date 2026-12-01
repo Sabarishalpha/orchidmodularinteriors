@@ -3,7 +3,6 @@ import AdminDashboard from "./AdminDashboard";
 import { requireAdminPage } from "@/lib/admin-page";
 import { contentKinds, type ContentKind } from "@/lib/content-schema";
 import { getContentItems } from "@/lib/content-store";
-import { isFirebaseConfigured } from "@/lib/firebase-admin";
 
 export const metadata: Metadata = {
   title: "Admin",
@@ -25,15 +24,6 @@ export default async function AdminPage({
       : saved === "warning"
         ? "Content is live, but some replaced media could not be removed from Firebase Storage."
         : "";
-  if (!isFirebaseConfigured()) {
-    return (
-      <AdminDashboard
-        initialError="Configure the Firebase project, service account, and Storage bucket variables to manage content."
-        initialNotice={initialNotice}
-      />
-    );
-  }
-
   let initialContent: Record<
     ContentKind,
     Awaited<ReturnType<typeof getContentItems>>

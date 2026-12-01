@@ -224,8 +224,6 @@ export async function getContentItems(kind: ContentKind, includeUnpublished = fa
   const seedMarker = firebase.db.collection("_system").doc(`seed-${collectionNames[kind]}`);
   const markerSnapshot = await seedMarker.get();
   if (snapshot.empty) {
-    if (markerSnapshot.exists) return [];
-
     const batch = firebase.db.batch();
     const migratedItems = await Promise.all(
       seedData[kind].map((item) => migrateSeedMedia(item, firebase.bucket)),

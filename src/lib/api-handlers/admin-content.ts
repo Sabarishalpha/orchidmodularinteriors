@@ -14,7 +14,6 @@ import {
   getContentItems,
   updateContentItem,
 } from "@/lib/content-store";
-import { isFirebaseConfigured } from "@/lib/firebase-admin";
 import { clientAddress, isRateLimited, jsonLimit } from "@/lib/security";
 
 export const runtime = "nodejs";
@@ -54,13 +53,6 @@ function revalidateContent(kind: (typeof contentKinds)[number], oldSlug?: string
 export async function GET(request: NextRequest) {
   const denied = authorizeAdminRequest(request);
   if (denied) return denied;
-  if (!isFirebaseConfigured()) {
-    return NextResponse.json(
-      { error: "Configure Firebase credentials before managing website content." },
-      { status: 503 },
-    );
-  }
-
   try {
     const results = await Promise.all(
       contentKinds.map(async (kind) => [kind, await getContentItems(kind, true)] as const),

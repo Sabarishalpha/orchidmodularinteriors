@@ -76,7 +76,7 @@ const PhoneVerificationField = forwardRef<
     const attempt = ++verificationAttempt.current;
     setSending(true);
     try {
-      const auth = getFirebaseClientAuth();
+      const auth = await getFirebaseClientAuth();
       const captchaTrigger = captchaTriggerRef?.current;
       const captchaContainer = captchaTrigger ?? container.current;
       if (!captchaContainer) {

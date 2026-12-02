@@ -1,10 +1,11 @@
 import "server-only";
+import { getFirebasePublicApiKey } from "@/lib/firebase-public-config";
 
 const FIREBASE_ACCOUNT_LOOKUP_URL =
   "https://identitytoolkit.googleapis.com/v1/accounts:lookup";
 
 export async function verifyFirebasePhoneToken(idToken: string) {
-  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+  const apiKey = getFirebasePublicApiKey();
   if (!apiKey) {
     throw new Error("Firebase Phone Authentication is not configured.");
   }

@@ -4,10 +4,8 @@ import { clientAddress, isRateLimited, jsonLimit } from "@/lib/security";
 import { verifyFirebasePhoneToken } from "@/lib/firebase-phone-verification";
 import {
   appendWebsiteLead,
-  GoogleSheetsAccessError,
-  GoogleSheetsAuthenticationError,
-  GoogleSheetsConfigurationError,
-  GoogleSheetsWorksheetError,
+  GoogleSheetsOperationError,
+  type GoogleSheetsFailureCategory,
 } from "@/lib/leads-sheet";
 
 const leadSchema = z.object({
@@ -27,6 +25,25 @@ const leadSchema = z.object({
   possession: z.string().trim().max(100).optional().default(""),
   consent: z.boolean().optional().default(true),
 });
+
+function googleSheetsFailureMessage(category: GoogleSheetsFailureCategory) {
+  switch (category) {
+    case "configuration":
+      return "Enquiry saving is not configured. Please contact the site owner.";
+    case "invalid_credentials":
+      return "Google Sheets authentication failed. Please contact the site owner.";
+    case "api_disabled":
+      return "Google Sheets API is unavailable. Please contact the site owner.";
+    case "missing_permissions":
+      return "The website service account does not have access to the Leads spreadsheet. Please contact the site owner.";
+    case "spreadsheet_not_found":
+      return "The configured Leads spreadsheet could not be found. Please contact the site owner.";
+    case "worksheet_missing":
+      return "The Leads worksheet is missing from the configured spreadsheet. Please contact the site owner.";
+    case "upstream":
+      return "Your enquiry could not be saved to Google Sheets. Please try again later.";
+  }
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -112,22 +129,21 @@ export async function POST(request: NextRequest) {
         possession: lead.possession,
       });
     } catch (error) {
-      console.error(
-        "Could not add verified enquiry to Google Sheets:",
-        error instanceof Error ? error.message : "Unknown error",
-      );
+      if (error instanceof GoogleSheetsOperationError) {
+        return NextResponse.json(
+          { error: googleSheetsFailureMessage(error.category) },
+          { status: 503 },
+        );
+      }
+
+      console.error("Could not add verified enquiry to Google Sheets.", {
+        httpStatus: null,
+        googleErrorReason: "unexpected_error",
+        sanitizedErrorMessage: "Unexpected Google Sheets integration failure.",
+      });
       return NextResponse.json(
         {
-          error:
-            error instanceof GoogleSheetsConfigurationError
-              ? "Enquiry saving is not configured. The site owner must set GOOGLE_SHEETS_SPREADSHEET_ID and the Google Sheets service-account credentials."
-              : error instanceof GoogleSheetsAuthenticationError
-                ? "The Google Sheets service-account email and private key do not match, or the key has been revoked. Set both Sheets credentials from the same active service-account JSON key."
-                : error instanceof GoogleSheetsAccessError
-                  ? "The Google Sheets service account cannot access this spreadsheet. Share the Leads spreadsheet with that account as an Editor."
-                  : error instanceof GoogleSheetsWorksheetError
-                    ? "The Google spreadsheet needs a worksheet tab named Leads."
-                    : "Your enquiry could not be saved to Google Sheets. Check that the Sheets API is enabled and the service account has Editor access to the Leads spreadsheet.",
+          error: googleSheetsFailureMessage("upstream"),
         },
         { status: 503 },
       );
@@ -137,8 +153,11 @@ export async function POST(request: NextRequest) {
       success: true,
       message: "Your verified enquiry was saved successfully.",
     });
-  } catch (error) {
-    console.error("Lead submission failed:", error);
+  } catch {
+    console.error("Lead submission failed.", {
+      reason: "unexpected_lead_submission_error",
+      sanitizedErrorMessage: "Unexpected lead submission API failure.",
+    });
 
     return NextResponse.json(
       {

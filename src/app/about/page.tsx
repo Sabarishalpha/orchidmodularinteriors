@@ -44,24 +44,24 @@ const storyTimeline = [
 ];
 
 export const metadata: Metadata = {
-  title: "About Orchid Interiors",
+  title: "About Our Interior Design Studio",
   description:
-    "Learn about Orchid Interiors, our residential and commercial design approach, our team and our creative process.",
+    "Discover Orchid Interiors’ design approach, automated manufacturing and experience centres in Tiruppur, Coimbatore and Gobichettipalayam.",
   alternates: { canonical: "/about" },
   openGraph: {
     type: "website",
-    title: "About Orchid Interiors",
+    title: "About Our Interior Design Studio",
     description:
-      "Learn about Orchid Interiors, our residential and commercial design approach, our team and our creative process.",
+      "Discover Orchid Interiors’ design approach, automated manufacturing and experience centres in Tamil Nadu.",
     url: "/about",
-    images: [{ url: "/images/about-1.jpeg", alt: "Orchid Interiors studio" }],
+    images: [{ url: "/images/about-1.webp", alt: "Orchid Interiors studio" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "About Orchid Interiors",
+    title: "About Our Interior Design Studio",
     description:
-      "Learn about Orchid Interiors, our residential and commercial design approach, our team and our creative process.",
-    images: ["/images/about-1.jpeg"],
+      "Discover Orchid Interiors’ design approach, automated manufacturing and experience centres in Tamil Nadu.",
+    images: ["/images/about-1.webp"],
   },
 };
 
@@ -107,7 +107,7 @@ export default function AboutPage() {
     <>
       <Navbar />
       <PageHeader
-        image="/images/about-1.jpeg"
+        image="/images/about-1.webp"
         imageAlt="Layered living space designed by Orchid Interiors"
         title="About Orchid Interiors"
       />

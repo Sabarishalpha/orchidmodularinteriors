@@ -599,7 +599,7 @@ export default function LandingPage({
 
       <section className="relative min-h-[520px] overflow-hidden bg-stone-950 text-white">
         <Image
-          src="/images/hero-2.png"
+          src="/images/hero-2.webp"
           alt="Premium Orchid Interiors home interior"
           fill
           priority={false}

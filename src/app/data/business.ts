@@ -6,7 +6,7 @@ export const BUSINESS_INFO = {
   officeAddress:
     "48PF+GG9, Avinashi Main Rd, Periyar Colony, Gandhinagar, Velampalayam, Tiruppur, Tamil Nadu 641603",
   serviceAreas: ["Coimbatore", "Tiruppur", "Tamil Nadu"],
-  websiteUrl: "https://orchidinteriors.com",
+  websiteUrl: "https://orchidmodularinteriors.com",
   portfolioUrl: "/projects",
   bookingUrl: "/contact",
   quoteUrl: "/contact",

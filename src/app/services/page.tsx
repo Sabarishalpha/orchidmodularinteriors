@@ -11,26 +11,26 @@ import {
 } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Interior Design Services",
+  title: "Interior Design Services in Tiruppur",
   description:
-    "Explore modular kitchens, bedrooms, living spaces and turnkey interior design services by Orchid Interiors.",
+    "Explore modular kitchens, wardrobes, bedroom and living room design, and turnkey home and commercial interiors from Orchid Interiors in Tiruppur.",
   alternates: { canonical: "/services" },
   openGraph: {
     type: "website",
-    title: "Interior Design Services",
+    title: "Interior Design Services in Tiruppur",
     description:
-      "Explore modular kitchens, bedrooms, living spaces and turnkey interior design services by Orchid Interiors.",
+      "Explore modular kitchens, wardrobes and turnkey home and commercial interiors from Orchid Interiors in Tiruppur.",
     url: "/services",
     images: [
-      { url: "/images/services.jpg", alt: "Orchid Interiors design services" },
+      { url: "/images/services.webp", alt: "Orchid Interiors design services" },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Interior Design Services",
+    title: "Interior Design Services in Tiruppur",
     description:
-      "Explore modular kitchens, bedrooms, living spaces and turnkey interior design services by Orchid Interiors.",
-    images: ["/images/services.jpg"],
+      "Explore modular kitchens, wardrobes and turnkey home and commercial interiors from Orchid Interiors in Tiruppur.",
+    images: ["/images/services.webp"],
   },
 };
 
@@ -54,10 +54,10 @@ export default async function ServicesPage() {
       <main>
         <PageHeader
           eyebrow="Orchid Interiors"
-          image="/images/services.jpg"
+          image="/images/services.webp"
           imageAlt="Interior design by Orchid Interiors"
           title="Interior Design Services"
-          description="Explore home, modular kitchen and commercial interiors by Orchid Interiors."
+          description="Explore modular kitchens, wardrobes, bedrooms and turnkey interiors for homes and businesses."
         />
         <div className="pt-8 sm:pt-10">
           <Services layout="grid" showHeading={false} services={services} />

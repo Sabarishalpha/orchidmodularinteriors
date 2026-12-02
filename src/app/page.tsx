@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
@@ -12,6 +13,30 @@ import {
   getProjects,
   getServices,
 } from "@/lib/content";
+
+export const metadata: Metadata = {
+  title: "Interior Designers in Tiruppur & Coimbatore",
+  description:
+    "Plan your home or business with Orchid Interiors. Explore modular kitchens, wardrobes and turnkey interiors in Tiruppur, Coimbatore and nearby areas.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    title: "Interior Designers in Tiruppur & Coimbatore",
+    description:
+      "Explore modular kitchens, wardrobes and turnkey home and commercial interiors by Orchid Interiors.",
+    url: "/",
+    images: [
+      { url: "/images/hero-1.webp", alt: "Interior design by Orchid Interiors" },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Interior Designers in Tiruppur & Coimbatore",
+    description:
+      "Explore modular kitchens, wardrobes and turnkey home and commercial interiors by Orchid Interiors.",
+    images: ["/images/hero-1.webp"],
+  },
+};
 
 export const dynamic = "force-dynamic";
 

@@ -37,7 +37,7 @@ const singularLabels: Record<ContentKind, string> = {
 
 function coverImage(item: ContentItem) {
   return normalizeMediaUrl(
-    item.image || item.images?.[0] || item.gallery?.[0] || "/images/hero-1.png",
+    item.image || item.images?.[0] || item.gallery?.[0] || "/images/hero-1.webp",
   );
 }
 

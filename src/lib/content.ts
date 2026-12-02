@@ -8,15 +8,15 @@ import { resolveProjectAsset } from "@/lib/project-assets";
 
 const publicDirectory = path.resolve(process.cwd(), "public");
 const serviceImageFallbacks = [
-  { terms: ["kitchen"], image: "/images/design-library/kitchen/01.png" },
-  { terms: ["bed"], image: "/images/design-library/bed-room/1.png" },
-  { terms: ["living"], image: "/images/design-library/living-room/1.png" },
-  { terms: ["dining"], image: "/images/design-library/dining/01.png" },
-  { terms: ["pooja"], image: "/images/design-library/pooja/01.png" },
-  { terms: ["office", "workstation"], image: "/images/design-library/office/01.png" },
-  { terms: ["aluminium", "partition", "door"], image: "/images/design-library/partition/01.png" },
-  { terms: ["hospitality", "hotel"], image: "/images/design-library/hotel/1.png" },
-  { terms: ["institution"], image: "/images/hero-3.png" },
+  { terms: ["kitchen"], image: "/images/design-library/kitchen/01.webp" },
+  { terms: ["bed"], image: "/images/design-library/bed-room/1.webp" },
+  { terms: ["living"], image: "/images/design-library/living-room/1.webp" },
+  { terms: ["dining"], image: "/images/design-library/dining/01.webp" },
+  { terms: ["pooja"], image: "/images/design-library/pooja/01.webp" },
+  { terms: ["office", "workstation"], image: "/images/design-library/office/01.webp" },
+  { terms: ["aluminium", "partition", "door"], image: "/images/design-library/partition/01.webp" },
+  { terms: ["hospitality", "hotel"], image: "/images/design-library/hotel/1.webp" },
+  { terms: ["institution"], image: "/images/hero-3.webp" },
 ] as const;
 
 const serviceDestinations = [
@@ -88,7 +88,7 @@ function getServiceImageFallback(slug: string, title: string) {
   return (
     serviceImageFallbacks.find(({ terms }) =>
       terms.some((term) => serviceName.includes(term)),
-    )?.image ?? "/images/hero-1.png"
+    )?.image ?? "/images/hero-1.webp"
   );
 }
 

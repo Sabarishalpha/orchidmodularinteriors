@@ -23,8 +23,8 @@ export async function generateMetadata({
 
   if (!category) return {};
 
-  const title = `${category.title} Interior Designs`;
-  const description = `Explore ${category.title.toLowerCase()} interior design ideas and completed room designs by Orchid Interiors.`;
+  const title = `${category.title} Interior Design Ideas`;
+  const description = `Explore completed ${category.title.toLowerCase()} interiors, room layouts and design ideas by Orchid Interiors. View the photo gallery for inspiration and planning.`;
 
   return {
     title,

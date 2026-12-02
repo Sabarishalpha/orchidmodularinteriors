@@ -11,11 +11,11 @@ import "swiper/css/pagination";
 
 // Hero carousel images
 const HERO_IMAGES = [
-  "/images/hero.jpeg",
-  "/images/heroo.jpeg",
-  "/images/hero-1.png",
-  "/images/hero-2.png",
-  "/images/hero-3.png",
+  "/images/hero.webp",
+  "/images/heroo.webp",
+  "/images/hero-1.webp",
+  "/images/hero-2.webp",
+  "/images/hero-3.webp",
 ];
 
 export default function Hero() {

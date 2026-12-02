@@ -20,9 +20,9 @@ export function resolveProjectAsset(path: string) {
       ? path
       : `/${path}`;
   const filename = assetPath.split("/").pop() ?? "";
-  const baseName = filename.replace(/\.jpg$/, "").replace(/-\d+$/, "");
+  const baseName = filename.replace(/\.(?:jpg|webp)$/i, "").replace(/-\d+$/, "");
 
   return missingProjectAssetPrefixes.includes(baseName)
-    ? "/images/hero-1.png"
+    ? "/images/hero-1.webp"
     : assetPath;
 }

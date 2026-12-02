@@ -27,6 +27,63 @@ const collectionNames: Record<ContentKind, string> = {
   projects: "projects",
 };
 
+function bundledWebpPath(image: string) {
+  return image
+    .replace(/^\/?images\//, "/images/")
+    .replace(/\.(?:png|jpe?g)$/i, ".webp");
+}
+
+async function syncServiceImages(
+  firebase: NonNullable<ReturnType<typeof getFirebaseServices>>,
+) {
+  const services = seedData.services as Service[];
+  const catalogKey = createHash("sha256")
+    .update(
+      services
+        .map((service) => `${service.slug}:${service.image}`)
+        .sort()
+        .join("\n"),
+    )
+    .digest("hex")
+    .slice(0, 16);
+  const migration = firebase.db
+    .collection("_system")
+    .doc(`sync-service-images-${catalogKey}`);
+  if ((await migration.get()).exists) return false;
+
+  return firebase.db.runTransaction(async (transaction) => {
+    if ((await transaction.get(migration)).exists) return false;
+
+    const references = services.map((service) =>
+      firebase.db.collection("services").doc(service.slug),
+    );
+    const existingServices = await Promise.all(
+      references.map((reference) => transaction.get(reference)),
+    );
+    let updated = false;
+
+    for (const [index, service] of services.entries()) {
+      if (!existingServices[index].exists) continue;
+
+      const existingImage = existingServices[index].get("image");
+      if (
+        typeof existingImage === "string" &&
+        bundledWebpPath(existingImage) === service.image &&
+        existingImage !== service.image
+      ) {
+        transaction.update(references[index], {
+          image: service.image,
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+        updated = true;
+      }
+    }
+
+    transaction.set(migration, { completedAt: FieldValue.serverTimestamp() });
+    return updated;
+  });
+}
+
 async function syncDesignLibraryCategories(
   firebase: NonNullable<ReturnType<typeof getFirebaseServices>>,
 ) {
@@ -237,6 +294,12 @@ export async function getContentItems(kind: ContentKind, includeUnpublished = fa
   }
   if (!markerSnapshot.exists) {
     await seedMarker.set({ completedAt: FieldValue.serverTimestamp() });
+  }
+  if (
+    kind === "services" &&
+    (await syncServiceImages(firebase))
+  ) {
+    snapshot = await collection.get();
   }
   if (
     kind === "design-library" &&

@@ -28,24 +28,24 @@ const projectReasons = [
 ];
 
 export const metadata: Metadata = {
-  title: "Interior Design Projects",
+  title: "Interior Design Projects in Tamil Nadu",
   description:
-    "Explore residential, commercial, hospitality and institutional interior design projects by Orchid Interiors.",
+    "View completed residential, commercial, hospitality and institutional interior projects by Orchid Interiors across Tiruppur, Coimbatore and Tamil Nadu.",
   alternates: { canonical: "/projects" },
   openGraph: {
     type: "website",
-    title: "Interior Design Projects",
+    title: "Interior Design Projects in Tamil Nadu",
     description:
-      "Explore residential, commercial, hospitality and institutional interior design projects by Orchid Interiors.",
+      "View completed residential, commercial, hospitality and institutional interior projects by Orchid Interiors across Tamil Nadu.",
     url: "/projects",
-    images: [{ url: "/images/hero-1.png", alt: "Orchid Interiors project" }],
+    images: [{ url: "/images/hero-1.webp", alt: "Orchid Interiors project" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Interior Design Projects",
+    title: "Interior Design Projects in Tamil Nadu",
     description:
-      "Explore residential, commercial, hospitality and institutional interior design projects by Orchid Interiors.",
-    images: ["/images/hero-1.png"],
+      "View completed residential, commercial, hospitality and institutional interior projects by Orchid Interiors across Tamil Nadu.",
+    images: ["/images/hero-1.webp"],
   },
 };
 
@@ -65,9 +65,10 @@ export default async function ProjectsPage() {
     <>
       <Navbar />
       <PageHeader
-        image="/images/hero-1.png"
+        image="/images/hero-1.webp"
         imageAlt="Interior design project by Orchid Interiors"
         title="Interior Design Projects"
+        description="Explore completed residential, commercial, hospitality and institutional interiors."
       />
       <Projects projects={projects} />
 

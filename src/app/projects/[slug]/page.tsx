@@ -33,19 +33,22 @@ export async function generateMetadata({
   const { slug } = await params;
 
   const project = (await getProjects()).find((item) => item.slug === slug);
+  const title = project
+    ? `${project.title} in ${project.location}`
+    : "Interior Design Project";
+  const description = project
+    ? `${project.category} interior design in ${project.location}. View photos of the ${project.title} project by Orchid Interiors.`
+    : "Explore completed home and commercial interior design work by Orchid Interiors.";
 
   return {
-    title: project ? project.title : "Interior Design Project",
-
-    description: project
-      ? `${project.category} interior design by Orchid Interiors. View project photos and details.`
-      : "Explore interior design work by Orchid Interiors.",
+    title,
+    description,
     alternates: { canonical: `/projects/${slug}` },
     openGraph: project
       ? {
           type: "website",
-          title: project.title,
-          description: `${project.category} interior design by Orchid Interiors.`,
+          title,
+          description,
           url: `/projects/${slug}`,
           images: [
             {
@@ -58,8 +61,8 @@ export async function generateMetadata({
     twitter: project
       ? {
           card: "summary_large_image",
-          title: project.title,
-          description: `${project.category} interior design by Orchid Interiors.`,
+          title,
+          description,
           images: [resolveProjectAsset(project.image)],
         }
       : undefined,

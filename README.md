@@ -1,7 +1,5 @@
 ## Environment variables
 
-Set `GEMINI_API_KEY` in `.env.local` with a key from Google AI Studio to enable the chat assistant. Configure this variable locally and in the deployment environment, then restart the development server after changing environment variables.
-
 Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS domain for correct sitemap URLs. Keep `.env.local` private and never commit real credentials. Bundled files under `public/images/` and `public/videos/` are deployed with the application.
 
 ## Admin sign-in
@@ -29,9 +27,9 @@ gcloud storage buckets update gs://YOUR_STORAGE_BUCKET --cors-file=firebase-stor
 
 Until Firebase credentials are configured, the public site continues to use its bundled production content and the admin manager explains that Firebase setup is required.
 
-### Enquiry phone verification and Google Sheets
+### Other enquiry forms and Google Sheets
 
-All website enquiry forms (the “Talk to an Expert” popup, Contact page, and Orchid AI lead form) use Firebase Phone Authentication. After the visitor enters the code, the server verifies Firebase's ID token and matching phone number before saving the enquiry to Google Sheets. The website does not send enquiry emails.
+The “Talk to an Expert” popup, Contact page, and other website enquiry forms continue to use Firebase Phone Authentication. After the visitor enters the code, the server verifies Firebase's ID token and matching phone number before saving the enquiry to Google Sheets.
 
 1. In Firebase Console, enable **Authentication → Sign-in method → Phone** and register a Firebase web app. Add your production domain and `localhost` to Authentication's authorized domains.
 2. Set `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_APP_ID`, and `NEXT_PUBLIC_FIREBASE_PROJECT_ID` from the web app configuration in local and Vercel environments.
@@ -40,7 +38,7 @@ All website enquiry forms (the “Talk to an Expert” popup, Contact page, and 
 5. Create a worksheet tab named `Leads` in the destination spreadsheet. Share the spreadsheet with the Google Sheets service-account email as an Editor.
 6. Set `GOOGLE_SHEETS_SPREADSHEET_ID` to the ID in the spreadsheet URL. Keep all service-account credentials server-side; only Firebase web-app configuration belongs in `NEXT_PUBLIC_*` variables.
 
-Create a `Leads` worksheet with the header row: `Timestamp`, `Source`, `Name`, `Phone`, `Email`, `Project Type`, `Services`, `Location`, `Area`, `Budget`, `Timeline`, `Message`, `Requirement`, `Possession`, `Phone Verified`. Each verified enquiry appends one row. Set the same variables in Vercel and redeploy. Firebase phone authentication uses Google's reCAPTCHA verification and SMS quotas; test with Firebase's configured test numbers before production.
+Create a `Leads` worksheet with the header row: `Timestamp`, `Source`, `Name`, `Phone`, `Email`, `Project Type`, `Services`, `Location`, `Area`, `Budget`, `Timeline`, `Message`, `Requirement`, `Possession`, `Phone Verified`. Each verified enquiry from the other forms appends one row. Set the same variables in Vercel and redeploy. Firebase phone authentication uses Google's reCAPTCHA verification and SMS quotas; test with Firebase's configured test numbers before production.
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

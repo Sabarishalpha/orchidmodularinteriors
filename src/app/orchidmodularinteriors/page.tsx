@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Footer from "../components/Footer";
 import LandingPage from "../components/LandingPage";
-import type { InteriorReel } from "../components/InteriorReels";
+import { getYouTubeChannelContent } from "@/lib/youtube-channel";
 
 export const dynamic = "force-dynamic";
 
@@ -32,46 +32,8 @@ export const metadata: Metadata = {
   },
 };
 
-async function getYouTubeShorts(): Promise<InteriorReel[]> {
-  const fallback: InteriorReel[] = [
-    { id: "FNaQnEUKB50", title: "Happy Client Testimonial" },
-    { id: "QT0KK67QKG4", title: "Premium Wooden Partitions" },
-    { id: "oZV4rbDo21w", title: "Premium Bedroom Interior Design" },
-    { id: "qZeAvCPwcZA", title: "Modular Kitchen and Dining Design" },
-    { id: "briAmRdxV80", title: "Luxury Modular Kitchen Design" },
-  ];
-
-  try {
-    const response = await fetch(
-      "https://www.youtube.com/feeds/videos.xml?channel_id=UCU3Y0P4rPd_ppcq4edlD_Nw",
-      { next: { revalidate: 3600 } },
-    );
-    if (!response.ok) return fallback;
-
-    const xml = await response.text();
-    const entries = xml.match(/<entry[\s\S]*?<\/entry>/g) ?? [];
-    const reels = entries
-      .filter((entry) => /youtube\.com\/shorts\//i.test(entry))
-      .map((entry) => {
-        const id = entry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1];
-        const title = entry
-          .match(/<media:title>([\s\S]*?)<\/media:title>/)?.[1]
-          ?.replace(/&amp;/g, "&")
-          ?.replace(/&[^;]+;/g, "")
-          ?.trim();
-        return id && title ? { id, title } : null;
-      })
-      .filter((reel): reel is InteriorReel => reel !== null)
-      .slice(0, 10);
-
-    return reels.length > 0 ? reels : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
 export default async function OrchidModularInteriorsPage() {
-  const reels = await getYouTubeShorts();
+  const { shorts: reels } = await getYouTubeChannelContent();
 
   return (
     <>

@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import Script from "next/script";
 import { Viga } from "next/font/google";
 import SmoothMotion from "./components/SmoothMotion";
-import ChatBot from "./components/ChatBot";
 import { ConsultationModalProvider } from "./components/ConsultationModalProvider";
 import GlobalConsultationModal from "./components/GlobalConsultationModal";
 import ContextMenuGuard from "./components/ContextMenuGuard";
@@ -117,7 +116,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
           <ContextMenuGuard />
           <SmoothMotion />
-          <ChatBot />
           <GlobalConsultationModal />
         </ConsultationModalProvider>
       </body>

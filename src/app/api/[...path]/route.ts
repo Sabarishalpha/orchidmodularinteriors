@@ -4,7 +4,6 @@ import * as adminLogin from "@/lib/api-handlers/admin-login";
 import * as adminLogout from "@/lib/api-handlers/admin-logout";
 import * as adminMedia from "@/lib/api-handlers/admin-media";
 import * as adminMediaComplete from "@/lib/api-handlers/admin-media-complete";
-import * as chat from "@/lib/api-handlers/chat";
 import * as leads from "@/lib/api-handlers/leads";
 import * as publicContent from "@/lib/api-handlers/public-content";
 
@@ -23,7 +22,6 @@ const handlers: Record<string, Partial<Record<Method, (request: NextRequest) => 
   },
   "admin/media": { POST: adminMedia.POST },
   "admin/media/complete": { POST: adminMediaComplete.POST },
-  chat: { POST: chat.POST },
   leads: { POST: leads.POST },
 };
 

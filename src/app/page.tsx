@@ -6,6 +6,7 @@ import Services from "./components/Services";
 import Projects from "./components/Projects";
 import Footer from "./components/Footer";
 import VideoShowcase from "./components/VideoShowcase";
+import InteriorReels from "./components/InteriorReels";
 import BrandPartners from "./components/BrandPartners";
 import {
   buildServiceCatalog,
@@ -13,6 +14,7 @@ import {
   getProjects,
   getServices,
 } from "@/lib/content";
+import { getYouTubeChannelContent } from "@/lib/youtube-channel";
 
 export const metadata: Metadata = {
   title: "Interior Designers in Tiruppur & Coimbatore",
@@ -41,11 +43,13 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [projectItems, serviceItems, designCategories] = await Promise.all([
-    getProjects(),
-    getServices(),
-    getDesignLibrary(),
-  ]);
+  const [projectItems, serviceItems, designCategories, youtubeContent] =
+    await Promise.all([
+      getProjects(),
+      getServices(),
+      getDesignLibrary(),
+      getYouTubeChannelContent(),
+    ]);
   const services = buildServiceCatalog(
     designCategories,
     serviceItems,
@@ -69,7 +73,8 @@ export default async function Home() {
         <About />
         <Services services={services} />
         <BrandPartners />
-        <VideoShowcase />
+        <VideoShowcase video={youtubeContent.videos[0]} />
+        <InteriorReels reels={youtubeContent.shorts} />
         <Projects projectLimit={2} projects={projects} />
       </main>
 

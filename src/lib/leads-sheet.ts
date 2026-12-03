@@ -1,7 +1,7 @@
 import "server-only";
-import { createPrivateKey, createSign } from "node:crypto";
+import { createPrivateKey, type KeyObject } from "node:crypto";
+import { JWT } from "google-auth-library";
 
-const GOOGLE_OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const GOOGLE_SHEETS_SCOPE = "https://www.googleapis.com/auth/spreadsheets";
 const GOOGLE_SHEETS_API_URL = "https://sheets.googleapis.com/v4/spreadsheets";
 
@@ -15,6 +15,15 @@ export type GoogleSheetsFailureCategory =
   | "upstream";
 
 type GoogleSheetsOperation = "configuration" | "oauth_token" | "append";
+type CredentialSource = "dedicated" | "firebase_admin_fallback";
+type PrivateKeyValidationStatus = "not_checked" | "valid" | "invalid";
+
+type GoogleSheetsDiagnosticContext = {
+  credentialSource?: CredentialSource;
+  missingVariableNames?: readonly string[];
+  privateKeyValidationStatus?: PrivateKeyValidationStatus;
+  oauthErrorCode?: string;
+};
 
 export class GoogleSheetsOperationError extends Error {
   constructor(readonly category: GoogleSheetsFailureCategory) {
@@ -121,6 +130,7 @@ function logAndThrow(
   reason: string,
   message: string,
   sensitiveValues: readonly (string | undefined)[] = [],
+  diagnosticContext: GoogleSheetsDiagnosticContext = {},
 ): never {
   const sanitizedReason = sanitizeDiagnosticMessage(
     reason,
@@ -132,8 +142,20 @@ function logAndThrow(
     operation,
     category,
     httpStatus,
+    credentialSource: diagnosticContext.credentialSource ?? "unknown",
+    missingVariableNames: diagnosticContext.missingVariableNames ?? [],
+    privateKeyValidationStatus:
+      diagnosticContext.privateKeyValidationStatus ?? "not_checked",
+    oauthErrorCode: diagnosticContext.oauthErrorCode
+      ? sanitizeDiagnosticMessage(
+          diagnosticContext.oauthErrorCode,
+          sensitiveValues,
+        )
+          .replace(/[^\w.-]/g, "_")
+          .slice(0, 100) || "unknown"
+      : null,
     googleErrorReason: sanitizedReason || "unknown",
-    sanitizedErrorMessage: sanitizeDiagnosticMessage(
+    sanitizedErrorDescription: sanitizeDiagnosticMessage(
       message,
       sensitiveValues,
     ),
@@ -152,6 +174,11 @@ function readProperty(value: unknown, key: string): unknown {
 function readStringProperty(value: unknown, key: string) {
   const property = readProperty(value, key);
   return typeof property === "string" ? property : undefined;
+}
+
+function readNumberProperty(value: unknown, key: string) {
+  const property = readProperty(value, key);
+  return typeof property === "number" ? property : undefined;
 }
 
 function firstNestedReason(value: unknown) {
@@ -186,6 +213,30 @@ function readGoogleErrorDetails(payload: unknown) {
     "Google returned an error response.";
 
   return { reason, message };
+}
+
+function readOAuthErrorDetails(error: unknown) {
+  const response = readProperty(error, "response");
+  const payload = readProperty(response, "data");
+  const payloadError = readProperty(payload, "error");
+  const payloadErrorCode =
+    typeof payloadError === "string"
+      ? payloadError
+      : readStringProperty(payloadError, "code") ??
+        readStringProperty(payloadError, "status");
+  const details = readGoogleErrorDetails(payload);
+
+  return {
+    code:
+      payloadErrorCode ??
+      readStringProperty(error, "code") ??
+      details.reason,
+    httpStatus: readNumberProperty(response, "status") ?? null,
+    message:
+      readStringProperty(payload, "error_description") ??
+      readStringProperty(error, "message") ??
+      details.message,
+  };
 }
 
 function classifyGoogleFailure(
@@ -228,6 +279,16 @@ function classifyGoogleFailure(
 
   if (
     operation === "append" &&
+    (httpStatus === 401 ||
+      /invalid_credentials|unauthenticated|invalid_token/.test(
+        normalizedReason,
+      ))
+  ) {
+    return "invalid_credentials";
+  }
+
+  if (
+    operation === "append" &&
     (httpStatus === 404 ||
       /not_found|notfound/.test(normalizedReason) ||
       /(?:invalid|not found).{0,30}spreadsheet.{0,30}(?:id|identifier)|spreadsheet.{0,30}(?:id|identifier).{0,30}(?:invalid|not found)/i.test(
@@ -259,64 +320,85 @@ export async function appendWebsiteLead(lead: WebsiteLead) {
   const spreadsheetId = trimEnvironmentValue(
     readRuntimeEnvironmentVariable("GOOGLE_SHEETS_SPREADSHEET_ID"),
   );
-  const sheetsClientEmail = trimEnvironmentValue(
-    readRuntimeEnvironmentVariable("GOOGLE_SHEETS_CLIENT_EMAIL"),
+  const rawSheetsClientEmail = readRuntimeEnvironmentVariable(
+    "GOOGLE_SHEETS_CLIENT_EMAIL",
   );
-  const sheetsPrivateKey = normalizePrivateKey(
-    readRuntimeEnvironmentVariable("GOOGLE_SHEETS_PRIVATE_KEY"),
+  const rawSheetsPrivateKey = readRuntimeEnvironmentVariable(
+    "GOOGLE_SHEETS_PRIVATE_KEY",
   );
+  const sheetsClientEmail = trimEnvironmentValue(rawSheetsClientEmail);
+  const sheetsPrivateKey = normalizePrivateKey(rawSheetsPrivateKey);
   const hasDedicatedCredentials = Boolean(
     sheetsClientEmail || sheetsPrivateKey,
   );
-
-  if (hasDedicatedCredentials && (!sheetsClientEmail || !sheetsPrivateKey)) {
-    logAndThrow(
-      "configuration",
-      "configuration",
-      null,
-      "partial_dedicated_credentials",
-      "Set both dedicated Google Sheets credentials, or leave both empty to use Firebase service-account credentials.",
-    );
-  }
-
+  const credentialSource: CredentialSource = hasDedicatedCredentials
+    ? "dedicated"
+    : "firebase_admin_fallback";
+  const emailVariableName = hasDedicatedCredentials
+    ? "GOOGLE_SHEETS_CLIENT_EMAIL"
+    : "FIREBASE_CLIENT_EMAIL";
+  const privateKeyVariableName = hasDedicatedCredentials
+    ? "GOOGLE_SHEETS_PRIVATE_KEY"
+    : "FIREBASE_PRIVATE_KEY";
+  const rawFirebaseClientEmail = readRuntimeEnvironmentVariable(
+    "FIREBASE_CLIENT_EMAIL",
+  );
+  const rawFirebasePrivateKey = readRuntimeEnvironmentVariable(
+    "FIREBASE_PRIVATE_KEY",
+  );
   const clientEmail = hasDedicatedCredentials
     ? sheetsClientEmail
-    : trimEnvironmentValue(
-        readRuntimeEnvironmentVariable("FIREBASE_CLIENT_EMAIL"),
-      );
+    : trimEnvironmentValue(rawFirebaseClientEmail);
   const privateKey = hasDedicatedCredentials
     ? sheetsPrivateKey
-    : normalizePrivateKey(
-        readRuntimeEnvironmentVariable("FIREBASE_PRIVATE_KEY"),
-      );
-
-  if (!spreadsheetId) {
-    logAndThrow(
-      "configuration",
-      "configuration",
-      null,
-      "missing_spreadsheet_id",
-      "GOOGLE_SHEETS_SPREADSHEET_ID is missing or empty.",
-    );
-  }
-  if (!clientEmail || !privateKey) {
-    logAndThrow(
-      "configuration",
-      "configuration",
-      null,
-      "missing_service_account_credentials",
-      "A complete service-account email and private key are required.",
-    );
-  }
+    : normalizePrivateKey(rawFirebasePrivateKey);
 
   const sensitiveValues = [
     spreadsheetId,
     clientEmail,
     privateKey,
-    readRuntimeEnvironmentVariable("GOOGLE_SHEETS_PRIVATE_KEY"),
-    readRuntimeEnvironmentVariable("FIREBASE_PRIVATE_KEY"),
+    rawSheetsClientEmail,
+    rawSheetsPrivateKey,
+    rawFirebaseClientEmail,
+    rawFirebasePrivateKey,
     ...leadSensitiveValues(lead),
   ];
+  const missingVariableNames: string[] = [];
+  if (!spreadsheetId) {
+    missingVariableNames.push("GOOGLE_SHEETS_SPREADSHEET_ID");
+  }
+  if (!clientEmail) missingVariableNames.push(emailVariableName);
+  if (!privateKey) missingVariableNames.push(privateKeyVariableName);
+
+  const diagnosticContext: GoogleSheetsDiagnosticContext = {
+    credentialSource,
+    missingVariableNames,
+  };
+
+  if (missingVariableNames.length > 0) {
+    logAndThrow(
+      "configuration",
+      "configuration",
+      null,
+      "missing_or_incomplete_configuration",
+      `Missing required environment variables: ${missingVariableNames.join(", ")}.`,
+      sensitiveValues,
+      diagnosticContext,
+    );
+  }
+
+  if (!spreadsheetId || !clientEmail || !privateKey) {
+    logAndThrow(
+      "configuration",
+      "configuration",
+      null,
+      "incomplete_configuration",
+      "The Google Sheets configuration is incomplete.",
+      sensitiveValues,
+      diagnosticContext,
+    );
+  }
+
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) {
     logAndThrow(
       "configuration",
@@ -325,13 +407,16 @@ export async function appendWebsiteLead(lead: WebsiteLead) {
       "invalid_service_account_email",
       "The configured service-account email is invalid.",
       sensitiveValues,
+      diagnosticContext,
     );
   }
 
-  let privateKeyObject;
+  let privateKeyValidationStatus: PrivateKeyValidationStatus = "not_checked";
+  let privateKeyObject: KeyObject;
   try {
     privateKeyObject = createPrivateKey(privateKey);
   } catch {
+    privateKeyValidationStatus = "invalid";
     logAndThrow(
       "configuration",
       "invalid_credentials",
@@ -339,9 +424,11 @@ export async function appendWebsiteLead(lead: WebsiteLead) {
       "invalid_private_key",
       "The configured service-account private key could not be parsed.",
       sensitiveValues,
+      { ...diagnosticContext, privateKeyValidationStatus },
     );
   }
   if (privateKeyObject.asymmetricKeyType !== "rsa") {
+    privateKeyValidationStatus = "invalid";
     logAndThrow(
       "configuration",
       "invalid_credentials",
@@ -349,93 +436,53 @@ export async function appendWebsiteLead(lead: WebsiteLead) {
       "unsupported_private_key_type",
       "The configured service-account private key is not an RSA key.",
       sensitiveValues,
+      { ...diagnosticContext, privateKeyValidationStatus },
     );
   }
+  privateKeyValidationStatus = "valid";
 
-  const issuedAt = Math.floor(Date.now() / 1000);
-  let assertion: string;
-  try {
-    const unsignedAssertion = [
-      Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString(
-        "base64url",
-      ),
-      Buffer.from(
-        JSON.stringify({
-          iss: clientEmail,
-          scope: GOOGLE_SHEETS_SCOPE,
-          aud: GOOGLE_OAUTH_TOKEN_URL,
-          iat: issuedAt,
-          exp: issuedAt + 3600,
-        }),
-      ).toString("base64url"),
-    ].join(".");
-    const signer = createSign("RSA-SHA256");
-    signer.update(unsignedAssertion);
-    signer.end();
-    assertion = `${unsignedAssertion}.${signer.sign(
-      privateKeyObject,
-      "base64url",
-    )}`;
-  } catch {
-    logAndThrow(
-      "oauth_token",
-      "invalid_credentials",
-      null,
-      "jwt_signing_failed",
-      "The service-account credentials could not sign a Google OAuth assertion.",
-      sensitiveValues,
-    );
-  }
+  const authClient = new JWT({
+    email: clientEmail,
+    key: privateKey,
+    scopes: [GOOGLE_SHEETS_SCOPE],
+  });
 
-  let tokenResponse: Response;
+  let accessToken: string | null = null;
   try {
-    tokenResponse = await fetch(GOOGLE_OAUTH_TOKEN_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-        assertion,
-      }),
-    });
+    const tokenResult = await authClient.getAccessToken();
+    accessToken = tokenResult.token ?? null;
   } catch (error) {
-    logAndThrow(
-      "oauth_token",
-      "upstream",
-      null,
-      "network_error",
-      error instanceof Error ? error.message : "Google OAuth request failed.",
-      [...sensitiveValues, assertion],
-    );
-  }
-
-  const tokenResult = await readResponseJson(tokenResponse);
-  if (!tokenResponse.ok) {
-    const details = readGoogleErrorDetails(tokenResult);
+    const details = readOAuthErrorDetails(error);
     const category = classifyGoogleFailure(
       "oauth_token",
-      tokenResponse.status,
-      details.reason,
+      details.httpStatus ?? 0,
+      details.code,
       details.message,
     );
     logAndThrow(
       "oauth_token",
       category,
-      tokenResponse.status,
-      details.reason ?? "unknown",
+      details.httpStatus,
+      details.code ?? "unknown",
       details.message,
-      [...sensitiveValues, assertion],
+      sensitiveValues,
+      {
+        ...diagnosticContext,
+        privateKeyValidationStatus,
+        oauthErrorCode: details.code,
+      },
     );
   }
 
-  const accessToken = readStringProperty(tokenResult, "access_token");
   if (!accessToken) {
     logAndThrow(
       "oauth_token",
       "upstream",
-      tokenResponse.status,
+      null,
       "missing_access_token",
       "Google OAuth returned a response without an access token.",
-      [...sensitiveValues, assertion],
+      sensitiveValues,
+      { ...diagnosticContext, privateKeyValidationStatus },
     );
   }
 
@@ -484,7 +531,8 @@ export async function appendWebsiteLead(lead: WebsiteLead) {
       null,
       "network_error",
       error instanceof Error ? error.message : "Google Sheets request failed.",
-      [...sensitiveValues, assertion, accessToken],
+      [...sensitiveValues, accessToken],
+      { ...diagnosticContext, privateKeyValidationStatus },
     );
   }
 
@@ -504,7 +552,8 @@ export async function appendWebsiteLead(lead: WebsiteLead) {
       appendResponse.status,
       details.reason ?? "unknown",
       details.message,
-      [...sensitiveValues, assertion, accessToken],
+      [...sensitiveValues, accessToken],
+      { ...diagnosticContext, privateKeyValidationStatus },
     );
   }
 }

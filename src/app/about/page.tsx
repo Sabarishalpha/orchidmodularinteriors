@@ -44,23 +44,32 @@ const storyTimeline = [
 ];
 
 export const metadata: Metadata = {
-  title: "About Our Interior Design Studio",
+  title: {
+    absolute: "About Us | Orchid Modular Interiors",
+  },
   description:
-    "Discover Orchid Interiors’ design approach, automated manufacturing and experience centres in Tiruppur, Coimbatore and Gobichettipalayam.",
+    "Since 2017, Orchid Modular Interiors has delivered customised interior solutions with expert craftsmanship and its own automated manufacturing facility.",
+  keywords: [
+    "Orchid Modular Interiors",
+    "modular manufacturing",
+    "factory-made interiors",
+    "interior solutions company",
+    "automated furniture manufacturing",
+  ],
   alternates: { canonical: "/about" },
   openGraph: {
     type: "website",
-    title: "About Our Interior Design Studio",
+    title: "About Us | Orchid Modular Interiors",
     description:
-      "Discover Orchid Interiors’ design approach, automated manufacturing and experience centres in Tamil Nadu.",
+      "Since 2017, Orchid Modular Interiors has delivered customised interior solutions with expert craftsmanship and its own automated manufacturing facility.",
     url: "/about",
     images: [{ url: "/images/about-1.webp", alt: "Orchid Interiors studio" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "About Our Interior Design Studio",
+    title: "About Us | Orchid Modular Interiors",
     description:
-      "Discover Orchid Interiors’ design approach, automated manufacturing and experience centres in Tamil Nadu.",
+      "Since 2017, Orchid Modular Interiors has delivered customised interior solutions with expert craftsmanship and its own automated manufacturing facility.",
     images: ["/images/about-1.webp"],
   },
 };

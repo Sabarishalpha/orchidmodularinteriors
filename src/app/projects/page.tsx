@@ -28,23 +28,33 @@ const projectReasons = [
 ];
 
 export const metadata: Metadata = {
-  title: "Interior Design Projects in Tamil Nadu",
+  title: {
+    absolute: "Completed Interior Projects | Orchid Modular Interiors",
+  },
   description:
-    "View completed residential, commercial, hospitality and institutional interior projects by Orchid Interiors across Tiruppur, Coimbatore and Tamil Nadu.",
+    "Explore our completed residential and commercial interior projects showcasing customised solutions, premium finishes and quality craftsmanship.",
+  keywords: [
+    "Interior design projects",
+    "completed interior projects",
+    "interior portfolio",
+    "residential interior projects",
+    "commercial interior projects",
+    "residential interiors",
+  ],
   alternates: { canonical: "/projects" },
   openGraph: {
     type: "website",
-    title: "Interior Design Projects in Tamil Nadu",
+    title: "Completed Interior Projects | Orchid Modular Interiors",
     description:
-      "View completed residential, commercial, hospitality and institutional interior projects by Orchid Interiors across Tamil Nadu.",
+      "Explore our completed residential and commercial interior projects showcasing customised solutions, premium finishes and quality craftsmanship.",
     url: "/projects",
     images: [{ url: "/images/hero-1.webp", alt: "Orchid Interiors project" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Interior Design Projects in Tamil Nadu",
+    title: "Completed Interior Projects | Orchid Modular Interiors",
     description:
-      "View completed residential, commercial, hospitality and institutional interior projects by Orchid Interiors across Tamil Nadu.",
+      "Explore our completed residential and commercial interior projects showcasing customised solutions, premium finishes and quality craftsmanship.",
     images: ["/images/hero-1.webp"],
   },
 };

@@ -21,11 +21,20 @@ const gaId = process.env.NEXT_PUBLIC_GA_ID;
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Orchid Interiors | Interior Design Studio",
+    default: "Best Interior Design Solutions in Coimbatore | Orchid",
     template: "%s | Orchid Interiors",
   },
   description:
-    "Interior designers in Tiruppur and Coimbatore for modular kitchens, wardrobes, homes and commercial spaces. Explore Orchid Interiors and request a consultation.",
+    "Discover premium interior design solutions in Coimbatore with Orchid Modular Interiors. Customised kitchens, wardrobes and complete home interior solutions.",
+  keywords: [
+    "Interior design solutions Coimbatore",
+    "best interior design solutions",
+    "modular interiors",
+    "home interior solutions",
+    "premium interiors",
+    "customised interiors",
+    "turnkey interior solutions",
+  ],
   alternates: { canonical: siteUrl },
   icons: {
     icon: "/images/orchid-favicon.png",
@@ -34,18 +43,18 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Orchid Interiors",
-    title: "Orchid Interiors | Interior Design Studio",
+    title: "Best Interior Design Solutions in Coimbatore | Orchid",
     description:
-      "Interior designers in Tiruppur and Coimbatore for modular kitchens, wardrobes, homes and commercial spaces.",
+      "Discover premium interior design solutions in Coimbatore with Orchid Modular Interiors. Customised kitchens, wardrobes and complete home interior solutions.",
     images: [
       { url: "/images/hero-1.webp", alt: "Orchid Interiors interior design" },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Orchid Interiors | Interior Design Studio",
+    title: "Best Interior Design Solutions in Coimbatore | Orchid",
     description:
-      "Interior designers in Tiruppur and Coimbatore for modular kitchens, wardrobes, homes and commercial spaces.",
+      "Discover premium interior design solutions in Coimbatore with Orchid Modular Interiors. Customised kitchens, wardrobes and complete home interior solutions.",
     images: ["/images/hero-1.webp"],
   },
 };

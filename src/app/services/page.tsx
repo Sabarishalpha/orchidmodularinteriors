@@ -11,15 +11,25 @@ import {
 } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Interior Design Services in Tiruppur",
+  title: {
+    absolute: "Complete Interior Design Solutions | Orchid Interiors",
+  },
   description:
-    "Explore modular kitchens, wardrobes, bedroom and living room design, and turnkey home and commercial interiors from Orchid Interiors in Tiruppur.",
+    "Explore customised interior solutions for modular kitchens, wardrobes, bedrooms, living rooms, offices and hospitality spaces.",
+  keywords: [
+    "Interior design solutions",
+    "modular interior solutions",
+    "residential interiors",
+    "commercial interiors",
+    "turnkey interiors",
+    "customised furniture",
+  ],
   alternates: { canonical: "/services" },
   openGraph: {
     type: "website",
-    title: "Interior Design Services in Tiruppur",
+    title: "Complete Interior Design Solutions | Orchid Interiors",
     description:
-      "Explore modular kitchens, wardrobes and turnkey home and commercial interiors from Orchid Interiors in Tiruppur.",
+      "Explore customised interior solutions for modular kitchens, wardrobes, bedrooms, living rooms, offices and hospitality spaces.",
     url: "/services",
     images: [
       { url: "/images/services.webp", alt: "Orchid Interiors design services" },
@@ -27,9 +37,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Interior Design Services in Tiruppur",
+    title: "Complete Interior Design Solutions | Orchid Interiors",
     description:
-      "Explore modular kitchens, wardrobes and turnkey home and commercial interiors from Orchid Interiors in Tiruppur.",
+      "Explore customised interior solutions for modular kitchens, wardrobes, bedrooms, living rooms, offices and hospitality spaces.",
     images: ["/images/services.webp"],
   },
 };

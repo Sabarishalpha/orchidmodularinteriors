@@ -34,15 +34,33 @@ export async function generateMetadata({
 
   const project = (await getProjects()).find((item) => item.slug === slug);
   const title = project
-    ? `${project.title} in ${project.location}`
-    : "Interior Design Project";
+    ? `${project.title} Interior Project | Orchid Modular Interiors`
+    : "Completed Interior Project | Orchid Modular Interiors";
   const description = project
-    ? `${project.category} interior design in ${project.location}. View photos of the ${project.title} project by Orchid Interiors.`
-    : "Explore completed home and commercial interior design work by Orchid Interiors.";
+    ? `Explore this ${project.category.toLowerCase()} interior project by Orchid Modular Interiors, showcasing customised solutions and premium craftsmanship.`
+    : "Explore completed residential and commercial interior projects by Orchid Modular Interiors.";
+  const keywords = project
+    ? [
+        `${project.category} interior design`,
+        `${project.category.toLowerCase()} interior project`,
+        "customised interiors",
+        "interior design portfolio",
+        "completed interior projects",
+        ...(project.location
+          ? [`interior solutions ${project.location}`, `interior project ${project.location}`]
+          : []),
+      ]
+    : [
+        "interior design projects",
+        "completed interior projects",
+        "residential interior projects",
+        "commercial interior projects",
+      ];
 
   return {
-    title,
+    title: { absolute: title },
     description,
+    keywords,
     alternates: { canonical: `/projects/${slug}` },
     openGraph: project
       ? {

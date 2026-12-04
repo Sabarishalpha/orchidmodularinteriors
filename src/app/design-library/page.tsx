@@ -6,15 +6,27 @@ import PageHeader from "../components/PageHeader";
 import { getDesignLibrary } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Interior Design Ideas & Room Gallery",
+  title: {
+    absolute: "Interior Design Ideas & Inspiration | Orchid Interiors",
+  },
   description:
-    "Browse completed kitchen, bedroom, living room, dining, pooja, office and study interior designs for ideas, layouts and finishes.",
+    "Explore our design library featuring modern modular kitchens, wardrobes, bedrooms, living rooms and commercial interior design inspiration.",
+  keywords: [
+    "Interior design ideas",
+    "interior design gallery",
+    "home interior inspiration",
+    "modular kitchen designs",
+    "wardrobe designs",
+    "modern interior designs",
+    "modern interior designs",
+    "commercial interior design inspiration",
+  ],
   alternates: { canonical: "/design-library" },
   openGraph: {
     type: "website",
-    title: "Interior Design Ideas & Room Gallery",
+    title: "Interior Design Ideas & Inspiration | Orchid Interiors",
     description:
-      "Browse completed kitchen, bedroom, living room and other room interiors by Orchid Interiors for design inspiration.",
+      "Explore our design library featuring modern modular kitchens, wardrobes, bedrooms, living rooms and commercial interior design inspiration.",
     url: "/design-library",
     images: [
       { url: "/images/hero-1.webp", alt: "Orchid Interiors design gallery" },
@@ -22,9 +34,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Interior Design Ideas & Room Gallery",
+    title: "Interior Design Ideas & Inspiration | Orchid Interiors",
     description:
-      "Browse completed kitchen, bedroom, living room and other room interiors by Orchid Interiors for design inspiration.",
+      "Explore our design library featuring modern modular kitchens, wardrobes, bedrooms, living rooms and commercial interior design inspiration.",
     images: ["/images/hero-1.webp"],
   },
 };

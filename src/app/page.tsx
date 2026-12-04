@@ -17,15 +17,26 @@ import {
 import { getYouTubeChannelContent } from "@/lib/youtube-channel";
 
 export const metadata: Metadata = {
-  title: "Interior Designers in Tiruppur & Coimbatore",
+  title: {
+    absolute: "Best Interior Design Solutions in Coimbatore | Orchid",
+  },
   description:
-    "Plan your home or business with Orchid Interiors. Explore modular kitchens, wardrobes and turnkey interiors in Tiruppur, Coimbatore and nearby areas.",
+    "Discover premium interior design solutions in Coimbatore with Orchid Modular Interiors. Customised kitchens, wardrobes and complete home interior solutions.",
+  keywords: [
+    "Interior design solutions Coimbatore",
+    "best interior design solutions",
+    "modular interiors",
+    "home interior solutions",
+    "premium interiors",
+    "customised interiors",
+    "turnkey interior solutions",
+  ],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
-    title: "Interior Designers in Tiruppur & Coimbatore",
+    title: "Best Interior Design Solutions in Coimbatore | Orchid",
     description:
-      "Explore modular kitchens, wardrobes and turnkey home and commercial interiors by Orchid Interiors.",
+      "Discover premium interior design solutions in Coimbatore with Orchid Modular Interiors. Customised kitchens, wardrobes and complete home interior solutions.",
     url: "/",
     images: [
       { url: "/images/hero-1.webp", alt: "Interior design by Orchid Interiors" },
@@ -33,9 +44,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Interior Designers in Tiruppur & Coimbatore",
+    title: "Best Interior Design Solutions in Coimbatore | Orchid",
     description:
-      "Explore modular kitchens, wardrobes and turnkey home and commercial interiors by Orchid Interiors.",
+      "Discover premium interior design solutions in Coimbatore with Orchid Modular Interiors. Customised kitchens, wardrobes and complete home interior solutions.",
     images: ["/images/hero-1.webp"],
   },
 };

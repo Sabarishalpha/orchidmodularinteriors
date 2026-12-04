@@ -202,6 +202,7 @@ export default function LandingPage({
   return (
     <main className="pb-[68px] md:pb-0">
       <section className="relative isolate min-h-[720px] overflow-hidden bg-[#f4f1eb] text-stone-950 sm:min-h-[680px] lg:min-h-[760px]">
+        <h1 className="sr-only">Premium Home Interior Solutions in Coimbatore</h1>
         <div className="relative z-10 mx-auto grid min-h-[720px] max-w-[1500px] items-center gap-6 px-4 pb-10 pt-24 sm:min-h-[680px] sm:px-6 sm:pb-12 sm:pt-28 md:px-10 lg:min-h-[760px] lg:grid-cols-[1.05fr_0.95fr] lg:px-16">
           <div className="relative min-h-[360px] overflow-hidden rounded-[2rem] bg-stone-200 sm:min-h-[480px] lg:h-[620px]">
             <video

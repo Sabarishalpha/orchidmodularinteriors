@@ -6,15 +6,24 @@ import { getYouTubeChannelContent } from "@/lib/youtube-channel";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Modular Kitchens & Turnkey Interiors",
+  title: {
+    absolute: "Premium Home Interior Solutions in Coimbatore | Orchid",
+  },
   description:
-    "Discover modular kitchen, wardrobe and complete home interior solutions from Orchid Modular Interiors in Tiruppur. Request a design consultation.",
+    "Upgrade your home with customised modular kitchens, wardrobes and complete interior solutions. Get your personalised estimate today.",
+  keywords: [
+    "Home interior solutions Coimbatore",
+    "premium home interiors",
+    "luxury modular interiors",
+    "complete home interiors",
+    "customised interior solutions",
+  ],
   alternates: { canonical: "/orchidmodularinteriors" },
   openGraph: {
     type: "website",
-    title: "Modular Kitchens & Turnkey Interiors",
+    title: "Premium Home Interior Solutions in Coimbatore | Orchid",
     description:
-      "Explore modular kitchens, wardrobes and complete home interiors by Orchid Modular Interiors.",
+      "Upgrade your home with customised modular kitchens, wardrobes and complete interior solutions. Get your personalised estimate today.",
     url: "/orchidmodularinteriors",
     images: [
       {
@@ -25,9 +34,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Modular Kitchens & Turnkey Interiors",
+    title: "Premium Home Interior Solutions in Coimbatore | Orchid",
     description:
-      "Explore modular kitchens, wardrobes and complete home interiors by Orchid Modular Interiors.",
+      "Upgrade your home with customised modular kitchens, wardrobes and complete interior solutions. Get your personalised estimate today.",
     images: ["/images/hero-1.webp"],
   },
 };

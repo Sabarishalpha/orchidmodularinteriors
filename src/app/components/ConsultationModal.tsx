@@ -448,19 +448,13 @@ export default function ConsultationModal({
           {/* PRIVACY */}
           <p className="mt-5 text-[9px] leading-4 text-black/35">
             By submitting this form, you agree to our{" "}
-            <a
-              href="/privacy"
-              className="font-medium text-black/55 underline underline-offset-2"
-            >
+            <span className="font-medium text-black/55">
               privacy policy
-            </a>{" "}
+            </span>{" "}
             &{" "}
-            <a
-              href="/terms"
-              className="font-medium text-black/55 underline underline-offset-2"
-            >
+            <span className="font-medium text-black/55">
               terms and conditions
-            </a>
+            </span>
             .
           </p>
         </div>
